@@ -674,6 +674,10 @@ function onOptionsChanged() {
     if (is_debug_build) {
       commands.push(build_command + ' --config Debug');
     }
+  } else if (install_dir === '/usr/local' && !use_root &&
+             (linux_distro === 'Ubuntu 24' || linux_distro === 'Ubuntu 26')) {
+    commands.push(cmake + ' --build . --target telegram-bot-api');
+    commands.push(sudo + cmake + ' --install .');
   } else {
     commands.push(build_command);
   }
