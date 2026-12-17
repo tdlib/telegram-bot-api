@@ -666,16 +666,22 @@ function onOptionsChanged() {
     commands.push('php-7.2 SplitSource.php');
     commands.push('cd ../build');
   }
-  let build_command = cmake + ' --build . --target install';
-  if (use_msvc) {
-    if (!is_debug_build) {
-      commands.push(build_command + ' --config Release');
-    }
-    if (is_debug_build) {
-      commands.push(build_command + ' --config Debug');
-    }
+  if (install_dir === '/usr/local' && !use_root) {
+    // Building is possible without privileges, but installing to /usr/local requires them.
+    commands.push(cmake + ' --build .');
+    commands.push(sudo + cmake + ' --build . --target install');
   } else {
-    commands.push(build_command);
+    let build_command = cmake + ' --build . --target install';
+    if (use_msvc) {
+      if (!is_debug_build) {
+        commands.push(build_command + ' --config Release');
+      }
+      if (is_debug_build) {
+        commands.push(build_command + ' --config Debug');
+      }
+    } else {
+      commands.push(build_command);
+    }
   }
   if (os_openbsd) {
     commands.push('cd ../td');
